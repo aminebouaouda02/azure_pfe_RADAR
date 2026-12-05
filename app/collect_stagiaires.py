@@ -474,6 +474,7 @@ def upsert_offer(
     row = _clean_record(posting)
     external_id = _external_id(posting)
     published = _to_date(row["published_date"])
+    valid_through = _valid_through(posting)
     duration = _parse_duration(row["description"])
     sector = _clean_sector(sector)
     skills = extractor.extract(f"{row['title']}\n{row['description']}")
@@ -496,6 +497,7 @@ def upsert_offer(
             "source": row["source"],
             "source_url": row["source_url"],
             "published_date": published,
+            "valid_through": valid_through,
             "skills": skills,
             "duration_months": duration,
             "raw_reference": raw_reference,
@@ -522,6 +524,7 @@ def upsert_offer(
         "description": row["description"],
         "source_url": row["source_url"],
         "published_date": published,
+        "valid_through": valid_through,
         "skills": skills,
         "duration_months": duration,
         "raw_reference": raw_reference,

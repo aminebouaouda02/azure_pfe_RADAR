@@ -14,3 +14,5 @@ import os
 os.environ["AZURE_SEARCH_ENDPOINT"] = ""
 os.environ["AZURE_SEARCH_API_KEY"] = ""
 os.environ["AZURE_STORAGE_CONNECTION_STRING"] = ""
+os.environ["KEYVAULT_URI"] = ""
+os.environ["ADMIN_KEY"] = ""

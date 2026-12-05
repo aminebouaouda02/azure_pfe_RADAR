@@ -15,7 +15,7 @@ from .models import Base
 # the collectors check for them at startup so a run against a database
 # that predates them still works (without those fields) instead of
 # crashing on the missing columns.
-OPTIONAL_OFFER_COLUMNS = ("sector",)
+OPTIONAL_OFFER_COLUMNS = ("sector", "valid_through")
 
 
 def make_engine(database_url: str | None = None) -> Engine:
@@ -33,15 +33,17 @@ def init_db(bind: Engine | None = None) -> None:
     """Create all tables on ``bind`` (defaults to the module-level engine).
 
     Also upgrades a pre-existing ``offers`` table in place: databases
-    created before :attr:`Offer.external_id` or :attr:`Offer.sector`
-    existed gain the columns (``create_all`` never alters existing
-    tables). The DDL is plain standard SQL, so the upgrade works the
-    same on SQLite and PostgreSQL.
+    created before :attr:`Offer.external_id`, :attr:`Offer.sector`
+    or :attr:`Offer.valid_through` existed gain the columns
+    (``create_all`` never alters existing tables). The DDL is plain
+    standard SQL, so the upgrade works the same on SQLite and
+    PostgreSQL.
     """
     bind = bind or engine
     Base.metadata.create_all(bind=bind)
     _ensure_external_id_column(bind)
     _ensure_sector_column(bind)
+    _ensure_valid_through_column(bind)
 
 
 def _offers_columns(bind: Engine) -> set[str] | None:
@@ -94,4 +96,18 @@ def _ensure_sector_column(bind: Engine) -> None:
         )
         connection.execute(
             text("CREATE INDEX ix_offers_sector ON offers (sector)")
+        )
+
+
+def _ensure_valid_through_column(bind: Engine) -> None:
+    """Add ``offers.valid_through`` (+ its index) if the table predates it."""
+    columns = _offers_columns(bind)
+    if columns is None or "valid_through" in columns:
+        return
+    with bind.begin() as connection:
+        connection.execute(
+            text("ALTER TABLE offers ADD COLUMN valid_through DATE")
+        )
+        connection.execute(
+            text("CREATE INDEX ix_offers_valid_through ON offers (valid_through)")
         )

@@ -14,6 +14,7 @@ fully automatically.
 |---|---|---|
 | 06:00 | `pfe-radar-collect` | Collects the new stagiaires.ma offers (incremental walk) |
 | 06:15 | `pfe-radar-sync` | Re-syncs the Azure AI Search index with the database |
+| 06:20 | Azure Function `pfe-radar-func` | Serverless timer job: calls the API's protected admin endpoints to re-sync the search index and delete expired offers |
 | 06:30 | `pfe-radar-backup` | Uploads a full JSON backup of the offers to Azure Blob Storage |
 
 The API service itself runs under systemd (auto-start, auto-restart).
@@ -69,6 +70,13 @@ stagiaires.ma ──► Collector (VM, daily) ──► PostgreSQL 16 (on the VM
   `X-Search-Backend` header shows which search path answered),
   `GET /api/offers/{id}`, `GET /api/stats` (totals, by source, by sector,
   top skills, offers collected per day), `GET /` serves the dashboard.
+- **Admin endpoints** — `POST /admin/sync-search` and `POST /admin/cleanup`
+  (deletes offers whose `valid_through` date has passed), both protected by
+  an `X-Admin-Key` header and called daily by the Azure Function.
+- **Secrets** — the VM's managed identity lets the app read its AI Search
+  key and storage connection string from **Azure Key Vault**
+  (`pfe-radar-kv01`) at startup; the environment variables remain as an
+  automatic fallback.
 - **Dashboard** — French, responsive: search, filters (including a sector
   dropdown), coloured sector badges, charts (top skills, offers by
   sector), pagination.
@@ -87,6 +95,7 @@ stagiaires.ma ──► Collector (VM, daily) ──► PostgreSQL 16 (on the VM
 | source           | String       | e.g. stagiaires.ma                     |
 | source_url       | String       | URL of the public announcement         |
 | published_date   | Date         | Nullable                               |
+| valid_through    | Date         | Nullable, indexed; expiry date when the source provides one |
 | collected_at     | DateTime UTC | Set automatically at insert            |
 | skills           | JSON list    | Filled by the skill extractor          |
 | duration_months  | Integer      | Nullable                               |
@@ -103,7 +112,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                # 91 tests
+pytest                                # 100 tests
 uvicorn app.api:app                   # API + dashboard on :8000
 
 python -m app.collect_stagiaires      # collect new offers
@@ -123,3 +132,9 @@ works with no database server and no API key.
   text search uses Azure AI Search; when unset or failing, it falls back
   to SQL search.
 - `AZURE_STORAGE_CONNECTION_STRING` — enables the Blob Storage backup.
+- `ADMIN_KEY` — when set, enables the two `/admin` endpoints (requests
+  must carry the same value in the `X-Admin-Key` header).
+- `KEYVAULT_URI` — when set, the search key and storage connection string
+  are read from that Azure Key Vault via the VM's managed identity,
+  falling back to the environment variables above if the vault cannot be
+  reached.

@@ -64,21 +64,24 @@ def _legacy_engine():
 
 def test_init_db_adds_sector_to_legacy_table() -> None:
     engine = _legacy_engine()
-    assert missing_offer_columns(engine) == ["sector"]
+    assert missing_offer_columns(engine) == ["sector", "valid_through"]
 
     init_db(bind=engine)
 
     inspector = inspect(engine)
     columns = {c["name"] for c in inspector.get_columns("offers")}
     assert "sector" in columns
+    assert "valid_through" in columns
     indexes = {ix["name"] for ix in inspector.get_indexes("offers")}
     assert "ix_offers_sector" in indexes
+    assert "ix_offers_valid_through" in indexes
     assert missing_offer_columns(engine) == []
 
     with Session(engine) as session:
         offer = session.query(Offer).one()  # the legacy row survived
         assert offer.company == "Legacy Co"
         assert offer.sector is None
+        assert offer.valid_through is None
 
     init_db(bind=engine)  # upgrading twice is a no-op, not an error
 

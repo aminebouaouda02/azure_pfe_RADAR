@@ -383,6 +383,13 @@ def upsert_offer(
     row = _clean_record(item)
     external_id = (item.get("id") or "").strip() or None
     published = _to_date(row["published_date"])
+    # The payload's expiry equivalent: ``application_deadline`` —
+    # stated on only a few listings, ``None`` on the rest (those rows
+    # keep a NULL valid_through and are never treated as expired).
+    deadline = item.get("application_deadline")
+    valid_through = (
+        _to_date(deadline[:10]) if isinstance(deadline, str) else None
+    )
     duration = _parse_duration(item.get("duration_months"))
     sector = _clean_sector(item.get("field_domain"))
     skills = extractor.extract(f"{row['title']}\n{row['description']}")
@@ -405,6 +412,7 @@ def upsert_offer(
             "source": row["source"],
             "source_url": row["source_url"],
             "published_date": published,
+            "valid_through": valid_through,
             "skills": skills,
             "duration_months": duration,
             "raw_reference": raw_reference,
@@ -433,6 +441,7 @@ def upsert_offer(
         "description": row["description"],
         "source_url": row["source_url"],
         "published_date": published,
+        "valid_through": valid_through,
         "skills": skills,
         "duration_months": duration,
         "raw_reference": raw_reference,

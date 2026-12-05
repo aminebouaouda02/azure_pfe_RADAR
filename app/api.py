@@ -18,25 +18,36 @@ README) plus a public dashboard:
 - ``GET /api/offers/{offer_id}`` — one offer (404 when unknown)
 - ``GET /api/stats`` — totals, offers by city / sector / company /
   source, top skills, offers collected per day over the last 30 days
+- ``POST /admin/sync-search`` — re-run the Azure AI Search sync
+  (same flow as ``python -m app.sync_search``)
+- ``POST /admin/cleanup`` — delete offers whose ``valid_through``
+  has passed (rows without one are never deleted)
+
+The ``/admin`` endpoints exist for the Azure Function that pilots
+the daily maintenance. They require the ``X-Admin-Key`` header to
+match the ``ADMIN_KEY`` environment variable (constant-time
+comparison); when ``ADMIN_KEY`` is unset they answer 404, as if
+they did not exist.
 
 Run locally: ``.venv/bin/uvicorn app.api:app --port 8000``
 """
 
 from __future__ import annotations
 
+import hmac
 import logging
 from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 
-from fastapi import Depends, FastAPI, HTTPException, Query, Response
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Response
 from fastapi.responses import HTMLResponse
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from . import search_index
-from .config import get_search_settings
+from . import search_index, sync_search
+from .config import get_admin_key, get_search_settings
 from .db import SessionLocal
 from .models import Offer
 
@@ -306,3 +317,55 @@ def stats(db: Session = Depends(get_db)) -> dict:
 def dashboard() -> str:
     """Serve the public dashboard page."""
     return (Path(__file__).parent / "dashboard.html").read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------------------
+# Admin endpoints — key-guarded maintenance for the piloting Azure Function
+# ---------------------------------------------------------------------------
+
+
+def require_admin_key(
+    x_admin_key: str | None = Header(default=None),
+) -> None:
+    """Guard the ``/admin`` endpoints.
+
+    No ``ADMIN_KEY`` configured → 404 (the endpoints are disabled,
+    indistinguishable from unknown routes). A missing or wrong
+    ``X-Admin-Key`` header → 401. The comparison is constant-time.
+    """
+    admin_key = get_admin_key()
+    if not admin_key:
+        raise HTTPException(status_code=404, detail="Not Found")
+    if x_admin_key is None or not hmac.compare_digest(x_admin_key, admin_key):
+        raise HTTPException(status_code=401, detail="Invalid or missing admin key")
+
+
+@app.post("/admin/sync-search", dependencies=[Depends(require_admin_key)])
+def admin_sync_search(db: Session = Depends(get_db)) -> dict:
+    """Re-synchronise the Azure AI Search index with the database.
+
+    Runs exactly the CLI's flow (:func:`app.sync_search.run_sync`)
+    and answers ``{"uploaded": N, "index_count": M}``.
+    """
+    try:
+        return sync_search.run_sync(db)
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+
+
+@app.post("/admin/cleanup", dependencies=[Depends(require_admin_key)])
+def admin_cleanup(db: Session = Depends(get_db)) -> dict:
+    """Delete offers whose stated expiry (``valid_through``) has passed.
+
+    Only rows with a ``valid_through`` strictly before today are
+    removed; rows without one (the source stated no expiry) are kept
+    forever. Answers ``{"deleted": N}``.
+    """
+    today = datetime.now(timezone.utc).date()
+    result = db.execute(
+        delete(Offer).where(
+            Offer.valid_through.is_not(None), Offer.valid_through < today
+        )
+    )
+    db.commit()
+    return {"deleted": result.rowcount or 0}

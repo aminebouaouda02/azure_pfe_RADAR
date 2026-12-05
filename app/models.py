@@ -32,6 +32,13 @@ class Offer(Base):
     arrived after the first release, so databases created earlier
     gain it through the in-place upgrade in :mod:`app.db`; collectors
     tolerate its absence (see :data:`app.db.OPTIONAL_OFFER_COLUMNS`).
+
+    ``valid_through`` is the offer's expiry date when the source
+    states one (stagiaires.ma's schema.org ``validThrough``,
+    pfedaba.ma's ``application_deadline``); ``None`` means the source
+    stated none, and such offers are never treated as expired. It
+    arrived with the admin cleanup endpoint, so it follows the same
+    in-place upgrade / collector tolerance as ``sector``.
     """
 
     __tablename__ = "offers"
@@ -53,6 +60,9 @@ class Offer(Base):
     source: Mapped[str] = mapped_column(String(120), nullable=False, default="")
     source_url: Mapped[str] = mapped_column(String(1000), nullable=False, default="")
     published_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    valid_through: Mapped[date | None] = mapped_column(
+        Date, nullable=True, index=True
+    )
     collected_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),
