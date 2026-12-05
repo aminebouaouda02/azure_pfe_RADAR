@@ -4,68 +4,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PFE Radar — Offres de stage PFE au Maroc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
-    --blue-900: #0a2a52;
-    --blue-700: #123f77;
-    --blue-500: #1e5aa8;
-    --blue-100: #e3edf9;
+    --navy-950: #081c33;
+    --navy-900: #0b2748;
+    --navy-700: #14365e;
     --accent: #0e9594;
     --accent-dark: #0b7473;
-    --ink: #1c2733;
+    --accent-soft: #e2f3f3;
+    --ink: #1e293b;
+    --ink-soft: #3c4a5a;
     --muted: #64748b;
-    --line: #dde5ef;
-    --bg: #eef2f8;
+    --line: #e2e8f0;
+    --line-strong: #cbd5e1;
+    --bg: #f3f5f9;
     --card: #ffffff;
-    --shadow: 0 2px 10px rgba(10, 42, 82, .08), 0 1px 3px rgba(10, 42, 82, .06);
-    --shadow-hover: 0 10px 26px rgba(10, 42, 82, .14), 0 3px 8px rgba(10, 42, 82, .08);
+    --live: #22c55e;
+    --shadow: 0 1px 3px rgba(8, 28, 51, .06), 0 4px 14px rgba(8, 28, 51, .05);
+    --shadow-hover: 0 4px 8px rgba(8, 28, 51, .06), 0 14px 30px rgba(8, 28, 51, .12);
     --radius: 14px;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
-    margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
-    -webkit-font-smoothing: antialiased;
+    font-family: var(--font);
+    margin: 0; background: var(--bg); color: var(--ink); line-height: 1.55;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
   }
   .wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px 48px; }
 
-  /* ---------------------------------------------------------------- hero */
-  header.hero {
-    position: relative; overflow: hidden;
-    background: linear-gradient(118deg, var(--blue-900) 0%, var(--blue-700) 52%, var(--blue-500) 100%);
-    color: #fff; padding: 40px 0 34px; margin-bottom: 26px;
-    box-shadow: 0 6px 22px rgba(10, 42, 82, .28);
+  /* ------------------------------------------------------------- top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: var(--navy-950); color: #fff;
+    box-shadow: 0 2px 12px rgba(8, 28, 51, .35);
   }
-  header.hero::after {
-    content: ""; position: absolute; right: -120px; top: -140px;
-    width: 420px; height: 420px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(14, 149, 148, .45) 0%, rgba(14, 149, 148, 0) 68%);
-    pointer-events: none;
+  .topbar .wrap {
+    display: flex; align-items: center; gap: 14px;
+    padding-top: 0; padding-bottom: 0; min-height: 58px;
   }
-  .hero .wrap { padding-bottom: 0; position: relative; z-index: 1; }
-  .hero h1 { margin: 0; font-size: 2.35rem; letter-spacing: .3px; font-weight: 700; }
-  .hero .tagline { margin: 8px 0 0; color: #c9dcf5; max-width: 740px; font-size: 1.02rem; }
-  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  .hero .badge {
-    background: var(--accent); color: #fff; font-size: .92rem; font-weight: 600;
-    border-radius: 999px; padding: 5px 14px;
+  .brand { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+  .brand .name { font-size: 1.18rem; font-weight: 800; letter-spacing: .2px; white-space: nowrap; }
+  .brand .name em { font-style: normal; color: #5fd3d2; }
+  .brand .sub {
+    color: #9db8d6; font-size: .82rem; font-weight: 500; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
   }
-  .hero .badge.ghost {
-    background: rgba(255, 255, 255, .13); color: #e6effc; font-weight: 500;
-    border: 1px solid rgba(255, 255, 255, .28);
+  .topbar .spacer { flex: 1; }
+  .live-status {
+    display: flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 500;
+    color: #c9dcf5; white-space: nowrap;
+  }
+  .status-dot {
+    width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; flex: none;
+  }
+  .status-dot.online { background: var(--live); box-shadow: 0 0 0 0 rgba(34, 197, 94, .55); animation: pulse 2.2s ease-out infinite; }
+  .status-dot.offline { background: #f87171; }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, .5); }
+    70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+  }
+  .topbar-total {
+    background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22);
+    color: #fff; border-radius: 999px; padding: 4px 13px;
+    font-size: .85rem; font-weight: 600; white-space: nowrap;
+  }
+  @media (max-width: 620px) {
+    .brand .sub { display: none; }
+    .live-status .status-label { display: none; }
   }
 
-  /* ---------------------------------------------------------------- stats */
-  .stats-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
-  .stat {
-    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--blue-500);
-    border-radius: var(--radius); padding: 15px 18px 13px; box-shadow: var(--shadow);
-    transition: transform .15s ease, box-shadow .15s ease;
+  /* ---------------------------------------------------------------- hero */
+  header.hero {
+    background: var(--navy-900); color: #fff;
+    padding: 34px 0 30px; margin-bottom: 24px;
+    border-bottom: 3px solid var(--accent);
   }
-  .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
-  .stat.accent { border-top-color: var(--accent); }
-  .stat b { display: block; font-size: 1.8rem; color: var(--blue-900); line-height: 1.15; font-weight: 700; }
-  .stat span { color: var(--muted); font-size: .9rem; }
+  .hero .wrap { padding-bottom: 0; }
+  .hero h1 { margin: 0; font-size: 1.9rem; line-height: 1.2; font-weight: 800; letter-spacing: .2px; }
+  .hero .tagline { margin: 10px 0 0; color: #c3d5ee; max-width: 760px; font-size: 1rem; }
+
+  /* ---------------------------------------------------------------- stats */
+  .stats-band { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 22px; }
+  @media (max-width: 900px) { .stats-band { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .stats-band { grid-template-columns: 1fr; } }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent);
+    border-radius: var(--radius); padding: 16px 18px 14px; box-shadow: var(--shadow);
+  }
+  .stat .label {
+    display: block; color: var(--muted); font-size: .78rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px;
+  }
+  .stat b { display: block; font-size: 1.75rem; color: var(--navy-900); line-height: 1.15; font-weight: 800; }
+  .stat .note { display: block; color: var(--muted); font-size: .83rem; margin-top: 3px; }
 
   /* --------------------------------------------------------------- panels */
   .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
@@ -75,67 +112,91 @@
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
     padding: 18px 20px; box-shadow: var(--shadow);
   }
-  .panel h2 { margin: 0 0 4px; font-size: 1.05rem; color: var(--blue-900); }
+  .panel h2 { margin: 0 0 4px; font-size: 1.02rem; font-weight: 700; color: var(--navy-900); }
   .panel .sub { margin: 0 0 12px; color: var(--muted); font-size: .87rem; }
   .chart-box { position: relative; height: 240px; }
   .chart-box.tall { height: 290px; }
   .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin-bottom: 8px; font-size: .92rem; }
-  .bar-track { grid-column: 1 / -1; background: var(--blue-100); border-radius: 6px; height: 8px; overflow: hidden; }
-  .bar-fill { background: var(--blue-500); height: 100%; border-radius: 6px; }
-  .bar-row .n { font-weight: 600; color: var(--blue-900); }
+  .bar-track { grid-column: 1 / -1; background: var(--accent-soft); border-radius: 6px; height: 8px; overflow: hidden; }
+  .bar-fill { background: var(--accent); height: 100%; border-radius: 6px; }
+  .bar-row .n { font-weight: 600; color: var(--navy-900); }
 
-  /* -------------------------------------------------------------- filters */
-  .filters {
+  /* -------------------------------------------------------------- toolbar */
+  .toolbar {
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    box-shadow: var(--shadow); padding: 14px; display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto; gap: 10px; margin-bottom: 8px;
+    box-shadow: var(--shadow); padding: 16px; margin-bottom: 8px;
+    display: flex; flex-direction: column; gap: 12px;
   }
-  @media (max-width: 1020px) { .filters { grid-template-columns: 1fr 1fr 1fr; } }
-  @media (max-width: 620px) { .filters { grid-template-columns: 1fr 1fr; } }
-  .filters input, .filters select {
+  .search-field { position: relative; }
+  .search-field svg {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    width: 19px; height: 19px; color: var(--muted); pointer-events: none;
+  }
+  .search-field input {
+    width: 100%; padding: 13px 14px 13px 44px; font-size: 1.02rem; font-family: inherit;
+    border: 1px solid var(--line-strong); border-radius: 11px; background: #fff; color: var(--ink);
+  }
+  .filter-row { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 10px; }
+  @media (max-width: 1020px) { .filter-row { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (max-width: 620px) { .filter-row { grid-template-columns: 1fr 1fr; } }
+  .filter-row select, .filter-row input {
     width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
-    font-size: .95rem; background: #fff; color: var(--ink);
+    font-size: .93rem; font-family: inherit; background: #fff; color: var(--ink);
   }
-  .filters input:focus, .filters select:focus { outline: 2px solid var(--blue-500); outline-offset: 0; border-color: var(--blue-500); }
-  .filters button {
-    padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line);
-    background: #fff; color: var(--blue-700); font-weight: 600; cursor: pointer;
+  .toolbar input:focus-visible, .toolbar select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent);
   }
-  .filters button:hover { background: var(--blue-100); }
+  .toolbar input:focus, .toolbar select:focus { border-color: var(--accent); }
+  .btn-reset {
+    padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line-strong);
+    background: #fff; color: var(--navy-700); font-family: inherit;
+    font-size: .93rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .btn-reset:hover { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-dark); }
+  .btn-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .results-meta { color: var(--muted); font-size: .92rem; margin: 10px 2px 14px; }
 
   /* --------------------------------------------------------------- offers */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  @media (max-width: 400px) { .grid { grid-template-columns: 1fr; } }
   .offer {
     background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    padding: 16px 18px; box-shadow: var(--shadow); display: flex; gap: 13px;
     transition: transform .15s ease, box-shadow .15s ease;
   }
   .offer:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .tile {
+    flex: none; width: 46px; height: 46px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.15rem; font-weight: 700;
+  }
+  .offer-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
   .offer-top { display: flex; align-items: flex-start; gap: 10px; }
-  .offer h3 { margin: 0; font-size: 1.06rem; line-height: 1.35; color: var(--blue-900); flex: 1; }
+  .offer h3 { margin: 0; font-size: 1.05rem; line-height: 1.35; font-weight: 700; color: var(--navy-900); flex: 1; }
   .sector-badge {
     flex: none; margin-top: 1px; border-radius: 999px; padding: 3px 11px;
     font-size: .78rem; font-weight: 600; white-space: nowrap; max-width: 46%;
     overflow: hidden; text-overflow: ellipsis;
   }
-  .offer .meta { color: var(--muted); font-size: .9rem; }
+  .offer .meta { color: var(--muted); font-size: .89rem; display: flex; flex-wrap: wrap; gap: 4px 8px; }
   .offer .meta .company { color: var(--ink); font-weight: 600; }
-  .offer .meta .city { color: var(--blue-700); font-weight: 600; }
-  .offer p { margin: 0; color: #3c4a5a; font-size: .94rem; flex: 1; }
+  .offer .meta .city { color: var(--accent-dark); font-weight: 600; }
+  .offer .meta .sep { color: var(--line-strong); }
+  .offer p { margin: 0; color: var(--ink-soft); font-size: .93rem; flex: 1; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .chip { background: var(--blue-100); color: var(--blue-700); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 500; }
-  .offer a.src { color: var(--blue-500); font-weight: 600; text-decoration: none; font-size: .92rem; }
+  .chip { background: var(--accent-soft); color: var(--accent-dark); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 500; }
+  .offer a.src { color: var(--accent-dark); font-weight: 600; text-decoration: none; font-size: .92rem; }
   .offer a.src:hover { text-decoration: underline; }
+  .offer a.src:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
   /* --------------------------------------------------------------- states */
   .state {
-    background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
-    padding: 34px 20px; text-align: center; color: var(--muted);
+    background: var(--card); border: 1px dashed var(--line-strong); border-radius: var(--radius);
+    padding: 38px 20px; text-align: center; color: var(--muted); font-size: .96rem;
   }
   .spinner {
     width: 30px; height: 30px; margin: 0 auto 12px; border-radius: 50%;
-    border: 3px solid var(--blue-100); border-top-color: var(--blue-500);
+    border: 3px solid var(--accent-soft); border-top-color: var(--accent);
     animation: spin 0.8s linear infinite;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -143,38 +204,75 @@
   .pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
   .pager button {
     padding: 8px 18px; border-radius: 9px; border: 1px solid var(--line);
-    background: var(--card); color: var(--blue-700); font-weight: 600; cursor: pointer; box-shadow: var(--shadow);
+    background: var(--card); color: var(--navy-700); font-family: inherit;
+    font-weight: 600; cursor: pointer; box-shadow: var(--shadow);
   }
+  .pager button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent-dark); }
+  .pager button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .pager button:disabled { opacity: .45; cursor: default; box-shadow: none; }
   .pager .info { color: var(--muted); font-size: .93rem; }
 
-  footer { color: var(--muted); font-size: .88rem; margin-top: 30px; text-align: center; }
+  footer {
+    color: var(--muted); font-size: .88rem; margin-top: 34px; text-align: center;
+    border-top: 1px solid var(--line); padding-top: 18px;
+  }
+  footer strong { color: var(--ink-soft); font-weight: 600; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .offer, .stat { transition: none; }
+    .spinner, .status-dot.online { animation: none; }
+    html { scroll-behavior: auto; }
+  }
 </style>
 </head>
 <body>
 
+<div class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <span class="name">PFE <em>Radar</em></span>
+      <span class="sub">Observatoire des stages PFE au Maroc</span>
+    </div>
+    <div class="spacer"></div>
+    <div class="live-status">
+      <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+      <span class="status-label" id="status-text">Connexion…</span>
+    </div>
+    <span class="topbar-total" id="topbar-total">… offres</span>
+  </div>
+</div>
+
 <header class="hero">
   <div class="wrap">
-    <h1>📡 PFE Radar</h1>
-    <p class="tagline">Observatoire des offres de stage de fin d'études (PFE) au Maroc — collecte
-       automatique depuis des annonces publiques, compétences et secteurs extraits automatiquement.
-       Quelle offre correspond à votre profil cette semaine&nbsp;?</p>
-    <div class="hero-badges">
-      <span class="badge" id="hero-total">… offres</span>
-      <span class="badge ghost" id="hero-sectors">… secteurs</span>
-      <span class="badge ghost" id="hero-updated">dernière collecte : …</span>
-    </div>
+    <h1>Offres de stage PFE au Maroc</h1>
+    <p class="tagline">Collecte automatique depuis des annonces publiques, compétences et secteurs
+       extraits automatiquement. Quelle offre correspond à votre profil cette semaine&nbsp;?</p>
   </div>
 </header>
 
 <div class="wrap">
 
   <section class="stats-band" aria-label="Statistiques générales">
-    <div class="stat"><b id="stat-total">…</b><span>offres collectées</span></div>
-    <div class="stat"><b id="stat-cities">…</b><span>villes couvertes</span></div>
-    <div class="stat accent"><b id="stat-sectors">…</b><span>secteurs couverts</span></div>
-    <div class="stat"><b id="stat-companies">…</b><span>entreprises</span></div>
-    <div class="stat"><b id="stat-updated">…</b><span>dernière collecte</span></div>
+    <div class="stat">
+      <span class="label">Offres collectées</span>
+      <b id="stat-total">…</b>
+      <span class="note">annonces publiques analysées</span>
+    </div>
+    <div class="stat">
+      <span class="label">Sources publiques</span>
+      <b id="stat-sources">…</b>
+      <span class="note" id="stat-sources-names">collecte automatique</span>
+    </div>
+    <div class="stat">
+      <span class="label">Secteurs couverts</span>
+      <b id="stat-sectors">…</b>
+      <span class="note">domaines d'activité représentés</span>
+    </div>
+    <div class="stat">
+      <span class="label">Dernière collecte</span>
+      <b id="stat-updated">…</b>
+      <span class="note">mise à jour quotidienne</span>
+    </div>
   </section>
 
   <section class="panels">
@@ -201,19 +299,27 @@
     </div>
   </section>
 
-  <form class="filters" id="filters" aria-label="Filtres de recherche">
-    <input id="f-q" type="search" placeholder="Rechercher (titre, entreprise, mot-clé…)">
-    <select id="f-city"><option value="">Toutes les villes</option></select>
-    <select id="f-sector"><option value="">Tous les secteurs</option></select>
-    <select id="f-skill"><option value="">Toutes les compétences</option></select>
-    <input id="f-company" type="text" placeholder="Entreprise" list="company-list">
-    <datalist id="company-list"></datalist>
-    <select id="f-sort">
-      <option value="newest">Plus récentes d'abord</option>
-      <option value="oldest">Plus anciennes d'abord</option>
-      <option value="recently_collected">Dernières collectées</option>
-    </select>
-    <button type="button" id="f-reset">Réinitialiser</button>
+  <form class="toolbar" id="filters" aria-label="Filtres de recherche">
+    <div class="search-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+      </svg>
+      <input id="f-q" type="search" placeholder="Rechercher (titre, entreprise, mot-clé…)" aria-label="Recherche libre">
+    </div>
+    <div class="filter-row">
+      <select id="f-city" aria-label="Ville"><option value="">Toutes les villes</option></select>
+      <select id="f-sector" aria-label="Secteur"><option value="">Tous les secteurs</option></select>
+      <select id="f-skill" aria-label="Compétence"><option value="">Toutes les compétences</option></select>
+      <input id="f-company" type="text" placeholder="Entreprise" list="company-list" aria-label="Entreprise">
+      <datalist id="company-list"></datalist>
+      <select id="f-sort" aria-label="Tri">
+        <option value="newest">Plus récentes d'abord</option>
+        <option value="oldest">Plus anciennes d'abord</option>
+        <option value="recently_collected">Dernières collectées</option>
+      </select>
+      <button type="button" class="btn-reset" id="f-reset">Réinitialiser</button>
+    </div>
   </form>
   <p class="results-meta" id="results-meta"></p>
 
@@ -226,8 +332,9 @@
   </nav>
 
   <footer>
+    <strong>PFE Radar</strong> — données collectées automatiquement par le système, depuis des sites
+    publics uniquement (annonces publiques), avec une mise à jour quotidienne.
     Chaque offre garde le lien vers son annonce publique d'origine.
-    Données collectées automatiquement par le système, depuis des sites publics uniquement.
   </footer>
 </div>
 
@@ -273,18 +380,42 @@ function sectorChartColor(name) {
   return "hsla(" + hashHue(name) + ",62%,58%,.88)";
 }
 
+function companyTileStyle(name) {
+  const hue = hashHue(name);
+  return "background:hsl(" + hue + ",62%,90%);color:hsl(" + hue + ",52%,27%);";
+}
+
+function companyInitial(name) {
+  const s = String(name || "").trim();
+  const ch = s.match(/[A-Za-z0-9]/);
+  return ch ? ch[0].toUpperCase() : "?";
+}
+
 /* ------------------------------------------------------------------ stats */
+
+function setStatus(online) {
+  const dot = document.getElementById("status-dot");
+  const label = document.getElementById("status-text");
+  dot.className = "status-dot " + (online ? "online" : "offline");
+  label.textContent = online ? "En ligne" : "Hors ligne";
+}
 
 function renderFallbackBars(containerId, entries, colorFn) {
   const box = document.getElementById(containerId);
   const max = Math.max.apply(null, entries.map(function (e) { return e[1]; }).concat([1]));
   box.innerHTML = entries.map(function (e) {
     const pct = Math.round((e[1] / max) * 100);
-    const fill = colorFn ? colorFn(e[0]) : "#1e5aa8";
+    const fill = colorFn ? colorFn(e[0]) : "#0e9594";
     return '<div class="bar-row"><span>' + esc(e[0]) + '</span><span class="n">' + e[1] + '</span>'
       + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + fill + '"></div></div></div>';
   }).join("");
   box.hidden = false;
+}
+
+function chartDefaults() {
+  if (typeof Chart === "undefined") return;
+  Chart.defaults.font.family = "'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  Chart.defaults.color = "#64748b";
 }
 
 function renderChart(canvasId, fallbackId, entries, horizontal) {
@@ -294,14 +425,15 @@ function renderChart(canvasId, fallbackId, entries, horizontal) {
     renderFallbackBars(fallbackId, entries, null);
     return;
   }
+  chartDefaults();
   new Chart(canvas, {
     type: "bar",
     data: {
       labels: entries.map(function (e) { return e[0]; }),
       datasets: [{
         data: entries.map(function (e) { return e[1]; }),
-        backgroundColor: "rgba(30, 90, 168, .78)",
-        borderColor: "#123f77",
+        backgroundColor: "rgba(14, 149, 148, .75)",
+        borderColor: "#0b7473",
         borderWidth: 1,
         borderRadius: 5
       }]
@@ -323,6 +455,7 @@ function renderSectorChart(entries) {
     renderFallbackBars("fallback-sectors", entries, sectorChartColor);
     return;
   }
+  chartDefaults();
   new Chart(canvas, {
     type: "doughnut",
     data: {
@@ -350,14 +483,18 @@ async function loadStats() {
     if (!r.ok) throw new Error("stats " + r.status);
     const s = await r.json();
 
-    document.getElementById("hero-total").textContent = s.total + (s.total > 1 ? " offres" : " offre");
+    setStatus(true);
+    document.getElementById("topbar-total").textContent =
+      s.total.toLocaleString("fr-FR") + (s.total > 1 ? " offres" : " offre");
     const sectorCount = s.sectors != null ? s.sectors : Object.keys(s.by_sector || {}).length;
-    document.getElementById("hero-sectors").textContent = sectorCount + (sectorCount > 1 ? " secteurs couverts" : " secteur couvert");
-    document.getElementById("hero-updated").textContent = "dernière collecte : " + (s.last_collected_at ? formatDate(s.last_collected_at) : "—");
     document.getElementById("stat-total").textContent = s.total;
-    document.getElementById("stat-cities").textContent = s.cities != null ? s.cities : Object.keys(s.by_city || {}).length;
+    const sourceNames = Object.keys(s.by_source || {});
+    document.getElementById("stat-sources").textContent =
+      s.sources != null ? s.sources : sourceNames.length;
+    if (sourceNames.length) {
+      document.getElementById("stat-sources-names").textContent = sourceNames.join(" · ");
+    }
     document.getElementById("stat-sectors").textContent = sectorCount;
-    document.getElementById("stat-companies").textContent = s.companies != null ? s.companies : Object.keys(s.by_company || {}).length;
     document.getElementById("stat-updated").textContent = s.last_collected_at ? formatDate(s.last_collected_at) : "—";
 
     const citySel = document.getElementById("f-city");
@@ -394,7 +531,8 @@ async function loadStats() {
       Object.entries(s.by_city || {}).slice(0, 10), false);
     renderSectorChart(Object.entries(s.by_sector || {}).slice(0, 15));
   } catch (err) {
-    document.getElementById("hero-total").textContent = "statistiques indisponibles";
+    setStatus(false);
+    document.getElementById("topbar-total").textContent = "statistiques indisponibles";
   }
 }
 
@@ -428,17 +566,21 @@ function offerCard(o) {
   const badge = o.sector
     ? '<span class="sector-badge" style="' + sectorBadgeStyle(o.sector) + '" title="' + esc(o.sector) + '">' + esc(o.sector) + "</span>"
     : "";
-  const meta = ['<span class="company">' + esc(o.company) + '</span>', '<span class="city">' + esc(o.city) + "</span>"];
-  if (o.published_date) meta.push("publiée le " + formatDate(o.published_date));
-  if (o.duration_months) meta.push(o.duration_months + " mois");
+  const metaParts = ['<span class="company">' + esc(o.company) + '</span>', '<span class="city">' + esc(o.city) + "</span>"];
+  if (o.published_date) metaParts.push("publiée le " + formatDate(o.published_date));
+  if (o.duration_months) metaParts.push(o.duration_months + " mois");
+  const meta = metaParts.join('<span class="sep">·</span>');
   const link = o.source_url
     ? '<a class="src" href="' + esc(o.source_url) + '" target="_blank" rel="noopener">Voir l\u2019annonce d\u2019origine (' + esc(o.source || "source publique") + ") ↗</a>"
     : "";
-  return '<article class="offer"><div class="offer-top"><h3>' + esc(o.title) + "</h3>" + badge + "</div>"
-    + '<div class="meta">' + meta.join(" · ") + "</div>"
+  const tile = '<div class="tile" style="' + companyTileStyle(o.company) + '" aria-hidden="true">'
+    + esc(companyInitial(o.company)) + "</div>";
+  return '<article class="offer">' + tile + '<div class="offer-main">'
+    + '<div class="offer-top"><h3>' + esc(o.title) + "</h3>" + badge + "</div>"
+    + '<div class="meta">' + meta + "</div>"
     + (chips ? '<div class="chips">' + chips + "</div>" : "")
     + (excerpt ? "<p>" + esc(excerpt) + "</p>" : "")
-    + link + "</article>";
+    + link + "</div></article>";
 }
 
 async function loadOffers() {
