@@ -8,6 +8,19 @@ each offer, and exposes everything through an API and a dashboard.
 (753 from pfedaba.ma, 572 from stagiaires.ma), updated every day,
 fully automatically.
 
+## Screenshots
+
+![PFE Radar dashboard](docs/images/dashboard-desktop.png)
+
+Searching "python" — the matching offers, ranked first by Azure AI Search
+relevance:
+
+![Search: python](docs/images/dashboard-search.png)
+
+Mobile view:
+
+<img src="docs/images/dashboard-mobile.png" alt="PFE Radar on mobile" width="320">
+
 ## Daily automation (Azure VM, systemd timers)
 
 | Time (UTC) | Job | What it does |
@@ -52,6 +65,8 @@ announcements that any visitor of the source sites can read.
   Marketing, Data Science et IA…).
 
 ## Architecture
+
+![PFE Radar architecture](docs/images/architecture.png)
 
 ```
 stagiaires.ma ──► Collector (VM, daily) ──► PostgreSQL 16 (on the VM)
