@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PFE Radar — Offres de stage PFE au Maroc</title>
+<style>
+  :root {
+    --blue-900: #0a2a52;
+    --blue-700: #123f77;
+    --blue-500: #1e5aa8;
+    --blue-100: #e3edf9;
+    --accent: #0e9594;
+    --accent-dark: #0b7473;
+    --ink: #1c2733;
+    --muted: #64748b;
+    --line: #dde5ef;
+    --bg: #eef2f8;
+    --card: #ffffff;
+    --shadow: 0 2px 10px rgba(10, 42, 82, .08), 0 1px 3px rgba(10, 42, 82, .06);
+    --shadow-hover: 0 10px 26px rgba(10, 42, 82, .14), 0 3px 8px rgba(10, 42, 82, .08);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
+    margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px 48px; }
+
+  /* ---------------------------------------------------------------- hero */
+  header.hero {
+    position: relative; overflow: hidden;
+    background: linear-gradient(118deg, var(--blue-900) 0%, var(--blue-700) 52%, var(--blue-500) 100%);
+    color: #fff; padding: 40px 0 34px; margin-bottom: 26px;
+    box-shadow: 0 6px 22px rgba(10, 42, 82, .28);
+  }
+  header.hero::after {
+    content: ""; position: absolute; right: -120px; top: -140px;
+    width: 420px; height: 420px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(14, 149, 148, .45) 0%, rgba(14, 149, 148, 0) 68%);
+    pointer-events: none;
+  }
+  .hero .wrap { padding-bottom: 0; position: relative; z-index: 1; }
+  .hero h1 { margin: 0; font-size: 2.35rem; letter-spacing: .3px; font-weight: 700; }
+  .hero .tagline { margin: 8px 0 0; color: #c9dcf5; max-width: 740px; font-size: 1.02rem; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .hero .badge {
+    background: var(--accent); color: #fff; font-size: .92rem; font-weight: 600;
+    border-radius: 999px; padding: 5px 14px;
+  }
+  .hero .badge.ghost {
+    background: rgba(255, 255, 255, .13); color: #e6effc; font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, .28);
+  }
+
+  /* ---------------------------------------------------------------- stats */
+  .stats-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--blue-500);
+    border-radius: var(--radius); padding: 15px 18px 13px; box-shadow: var(--shadow);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .stat:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+  .stat.accent { border-top-color: var(--accent); }
+  .stat b { display: block; font-size: 1.8rem; color: var(--blue-900); line-height: 1.15; font-weight: 700; }
+  .stat span { color: var(--muted); font-size: .9rem; }
+
+  /* --------------------------------------------------------------- panels */
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .panels.single { grid-template-columns: 1fr; margin-bottom: 22px; }
+  @media (max-width: 760px) { .panels { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 18px 20px; box-shadow: var(--shadow);
+  }
+  .panel h2 { margin: 0 0 4px; font-size: 1.05rem; color: var(--blue-900); }
+  .panel .sub { margin: 0 0 12px; color: var(--muted); font-size: .87rem; }
+  .chart-box { position: relative; height: 240px; }
+  .chart-box.tall { height: 290px; }
+  .bar-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin-bottom: 8px; font-size: .92rem; }
+  .bar-track { grid-column: 1 / -1; background: var(--blue-100); border-radius: 6px; height: 8px; overflow: hidden; }
+  .bar-fill { background: var(--blue-500); height: 100%; border-radius: 6px; }
+  .bar-row .n { font-weight: 600; color: var(--blue-900); }
+
+  /* -------------------------------------------------------------- filters */
+  .filters {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px; display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr auto; gap: 10px; margin-bottom: 8px;
+  }
+  @media (max-width: 1020px) { .filters { grid-template-columns: 1fr 1fr 1fr; } }
+  @media (max-width: 620px) { .filters { grid-template-columns: 1fr 1fr; } }
+  .filters input, .filters select {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px;
+    font-size: .95rem; background: #fff; color: var(--ink);
+  }
+  .filters input:focus, .filters select:focus { outline: 2px solid var(--blue-500); outline-offset: 0; border-color: var(--blue-500); }
+  .filters button {
+    padding: 9px 16px; border-radius: 9px; border: 1px solid var(--line);
+    background: #fff; color: var(--blue-700); font-weight: 600; cursor: pointer;
+  }
+  .filters button:hover { background: var(--blue-100); }
+  .results-meta { color: var(--muted); font-size: .92rem; margin: 10px 2px 14px; }
+
+  /* --------------------------------------------------------------- offers */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
+  .offer {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 16px 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .offer:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+  .offer-top { display: flex; align-items: flex-start; gap: 10px; }
+  .offer h3 { margin: 0; font-size: 1.06rem; line-height: 1.35; color: var(--blue-900); flex: 1; }
+  .sector-badge {
+    flex: none; margin-top: 1px; border-radius: 999px; padding: 3px 11px;
+    font-size: .78rem; font-weight: 600; white-space: nowrap; max-width: 46%;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .offer .meta { color: var(--muted); font-size: .9rem; }
+  .offer .meta .company { color: var(--ink); font-weight: 600; }
+  .offer .meta .city { color: var(--blue-700); font-weight: 600; }
+  .offer p { margin: 0; color: #3c4a5a; font-size: .94rem; flex: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { background: var(--blue-100); color: var(--blue-700); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 500; }
+  .offer a.src { color: var(--blue-500); font-weight: 600; text-decoration: none; font-size: .92rem; }
+  .offer a.src:hover { text-decoration: underline; }
+
+  /* --------------------------------------------------------------- states */
+  .state {
+    background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+    padding: 34px 20px; text-align: center; color: var(--muted);
+  }
+  .spinner {
+    width: 30px; height: 30px; margin: 0 auto 12px; border-radius: 50%;
+    border: 3px solid var(--blue-100); border-top-color: var(--blue-500);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 22px; }
+  .pager button {
+    padding: 8px 18px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card); color: var(--blue-700); font-weight: 600; cursor: pointer; box-shadow: var(--shadow);
+  }
+  .pager button:disabled { opacity: .45; cursor: default; box-shadow: none; }
+  .pager .info { color: var(--muted); font-size: .93rem; }
+
+  footer { color: var(--muted); font-size: .88rem; margin-top: 30px; text-align: center; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>📡 PFE Radar</h1>
+    <p class="tagline">Observatoire des offres de stage de fin d'études (PFE) au Maroc — collecte
+       automatique depuis des annonces publiques, compétences et secteurs extraits automatiquement.
+       Quelle offre correspond à votre profil cette semaine&nbsp;?</p>
+    <div class="hero-badges">
+      <span class="badge" id="hero-total">… offres</span>
+      <span class="badge ghost" id="hero-sectors">… secteurs</span>
+      <span class="badge ghost" id="hero-updated">dernière collecte : …</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="stats-band" aria-label="Statistiques générales">
+    <div class="stat"><b id="stat-total">…</b><span>offres collectées</span></div>
+    <div class="stat"><b id="stat-cities">…</b><span>villes couvertes</span></div>
+    <div class="stat accent"><b id="stat-sectors">…</b><span>secteurs couverts</span></div>
+    <div class="stat"><b id="stat-companies">…</b><span>entreprises</span></div>
+    <div class="stat"><b id="stat-updated">…</b><span>dernière collecte</span></div>
+  </section>
+
+  <section class="panels">
+    <div class="panel">
+      <h2>Compétences les plus demandées</h2>
+      <p class="sub">Extraites automatiquement des annonces</p>
+      <div class="chart-box"><canvas id="chart-skills"></canvas></div>
+      <div id="fallback-skills" hidden></div>
+    </div>
+    <div class="panel">
+      <h2>Offres par ville</h2>
+      <p class="sub">Les dix villes les plus actives</p>
+      <div class="chart-box"><canvas id="chart-cities"></canvas></div>
+      <div id="fallback-cities" hidden></div>
+    </div>
+  </section>
+
+  <section class="panels single">
+    <div class="panel">
+      <h2>Répartition par secteur</h2>
+      <p class="sub">Les quinze secteurs les plus représentés dans les offres collectées</p>
+      <div class="chart-box tall"><canvas id="chart-sectors"></canvas></div>
+      <div id="fallback-sectors" hidden></div>
+    </div>
+  </section>
+
+  <form class="filters" id="filters" aria-label="Filtres de recherche">
+    <input id="f-q" type="search" placeholder="Rechercher (titre, entreprise, mot-clé…)">
+    <select id="f-city"><option value="">Toutes les villes</option></select>
+    <select id="f-sector"><option value="">Tous les secteurs</option></select>
+    <select id="f-skill"><option value="">Toutes les compétences</option></select>
+    <input id="f-company" type="text" placeholder="Entreprise" list="company-list">
+    <datalist id="company-list"></datalist>
+    <select id="f-sort">
+      <option value="newest">Plus récentes d'abord</option>
+      <option value="oldest">Plus anciennes d'abord</option>
+      <option value="recently_collected">Dernières collectées</option>
+    </select>
+    <button type="button" id="f-reset">Réinitialiser</button>
+  </form>
+  <p class="results-meta" id="results-meta"></p>
+
+  <div id="offers"></div>
+
+  <nav class="pager" id="pager" hidden>
+    <button type="button" id="page-prev">← Précédent</button>
+    <span class="info" id="page-info"></span>
+    <button type="button" id="page-next">Suivant →</button>
+  </nav>
+
+  <footer>
+    Chaque offre garde le lien vers son annonce publique d'origine.
+    Données collectées automatiquement par le système, depuis des sites publics uniquement.
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+"use strict";
+const PAGE_SIZE = 12;
+let currentPage = 1;
+let totalPages = 1;
+let debounceTimer = null;
+
+function esc(value) {
+  return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function formatDate(iso) {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (isNaN(d)) return esc(iso);
+  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+}
+
+/* ------------------------------------------- deterministic sector colours */
+
+function hashHue(text) {
+  const s = String(text || "");
+  let h = 0;
+  for (let i = 0; i < s.length; i++) {
+    h = (h * 31 + s.charCodeAt(i)) % 360;
+  }
+  return h;
+}
+
+function sectorBadgeStyle(name) {
+  const hue = hashHue(name);
+  return "background:hsl(" + hue + ",72%,92%);color:hsl(" + hue + ",58%,26%);"
+    + "border:1px solid hsl(" + hue + ",55%,78%)";
+}
+
+function sectorChartColor(name) {
+  return "hsla(" + hashHue(name) + ",62%,58%,.88)";
+}
+
+/* ------------------------------------------------------------------ stats */
+
+function renderFallbackBars(containerId, entries, colorFn) {
+  const box = document.getElementById(containerId);
+  const max = Math.max.apply(null, entries.map(function (e) { return e[1]; }).concat([1]));
+  box.innerHTML = entries.map(function (e) {
+    const pct = Math.round((e[1] / max) * 100);
+    const fill = colorFn ? colorFn(e[0]) : "#1e5aa8";
+    return '<div class="bar-row"><span>' + esc(e[0]) + '</span><span class="n">' + e[1] + '</span>'
+      + '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%;background:' + fill + '"></div></div></div>';
+  }).join("");
+  box.hidden = false;
+}
+
+function renderChart(canvasId, fallbackId, entries, horizontal) {
+  const canvas = document.getElementById(canvasId);
+  if (typeof Chart === "undefined") {           /* CDN unreachable: HTML bars */
+    canvas.parentElement.style.display = "none";
+    renderFallbackBars(fallbackId, entries, null);
+    return;
+  }
+  new Chart(canvas, {
+    type: "bar",
+    data: {
+      labels: entries.map(function (e) { return e[0]; }),
+      datasets: [{
+        data: entries.map(function (e) { return e[1]; }),
+        backgroundColor: "rgba(30, 90, 168, .78)",
+        borderColor: "#123f77",
+        borderWidth: 1,
+        borderRadius: 5
+      }]
+    },
+    options: {
+      indexAxis: horizontal ? "y" : "x",
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { x: { ticks: { precision: 0 } }, y: { ticks: { precision: 0 } } }
+    }
+  });
+}
+
+function renderSectorChart(entries) {
+  const canvas = document.getElementById("chart-sectors");
+  if (typeof Chart === "undefined") {           /* CDN unreachable: HTML bars */
+    canvas.parentElement.style.display = "none";
+    renderFallbackBars("fallback-sectors", entries, sectorChartColor);
+    return;
+  }
+  new Chart(canvas, {
+    type: "doughnut",
+    data: {
+      labels: entries.map(function (e) { return e[0]; }),
+      datasets: [{
+        data: entries.map(function (e) { return e[1]; }),
+        backgroundColor: entries.map(function (e) { return sectorChartColor(e[0]); }),
+        borderColor: "#ffffff",
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "right", labels: { boxWidth: 12, padding: 10, font: { size: 12 } } }
+      }
+    }
+  });
+}
+
+async function loadStats() {
+  try {
+    const r = await fetch("/api/stats");
+    if (!r.ok) throw new Error("stats " + r.status);
+    const s = await r.json();
+
+    document.getElementById("hero-total").textContent = s.total + (s.total > 1 ? " offres" : " offre");
+    const sectorCount = s.sectors != null ? s.sectors : Object.keys(s.by_sector || {}).length;
+    document.getElementById("hero-sectors").textContent = sectorCount + (sectorCount > 1 ? " secteurs couverts" : " secteur couvert");
+    document.getElementById("hero-updated").textContent = "dernière collecte : " + (s.last_collected_at ? formatDate(s.last_collected_at) : "—");
+    document.getElementById("stat-total").textContent = s.total;
+    document.getElementById("stat-cities").textContent = s.cities != null ? s.cities : Object.keys(s.by_city || {}).length;
+    document.getElementById("stat-sectors").textContent = sectorCount;
+    document.getElementById("stat-companies").textContent = s.companies != null ? s.companies : Object.keys(s.by_company || {}).length;
+    document.getElementById("stat-updated").textContent = s.last_collected_at ? formatDate(s.last_collected_at) : "—";
+
+    const citySel = document.getElementById("f-city");
+    Object.keys(s.by_city || {}).forEach(function (city) {
+      const o = document.createElement("option");
+      o.value = city; o.textContent = city;
+      citySel.appendChild(o);
+    });
+
+    const sectorSel = document.getElementById("f-sector");
+    Object.entries(s.by_sector || {}).forEach(function (entry) {
+      const o = document.createElement("option");
+      o.value = entry[0]; o.textContent = entry[0] + " (" + entry[1] + ")";
+      sectorSel.appendChild(o);
+    });
+
+    const skillSel = document.getElementById("f-skill");
+    (s.top_skills || []).forEach(function (item) {
+      const o = document.createElement("option");
+      o.value = item.skill; o.textContent = item.skill + " (" + item.count + ")";
+      skillSel.appendChild(o);
+    });
+
+    const companyList = document.getElementById("company-list");
+    Object.keys(s.by_company || {}).forEach(function (name) {
+      const o = document.createElement("option");
+      o.value = name;
+      companyList.appendChild(o);
+    });
+
+    renderChart("chart-skills", "fallback-skills",
+      (s.top_skills || []).slice(0, 10).map(function (i) { return [i.skill, i.count]; }), true);
+    renderChart("chart-cities", "fallback-cities",
+      Object.entries(s.by_city || {}).slice(0, 10), false);
+    renderSectorChart(Object.entries(s.by_sector || {}).slice(0, 15));
+  } catch (err) {
+    document.getElementById("hero-total").textContent = "statistiques indisponibles";
+  }
+}
+
+/* ----------------------------------------------------------------- offers */
+
+function currentParams() {
+  const params = new URLSearchParams();
+  const q = document.getElementById("f-q").value.trim();
+  const city = document.getElementById("f-city").value;
+  const sector = document.getElementById("f-sector").value;
+  const skill = document.getElementById("f-skill").value;
+  const company = document.getElementById("f-company").value.trim();
+  const sort = document.getElementById("f-sort").value;
+  if (q) params.set("q", q);
+  if (city) params.set("city", city);
+  if (sector) params.set("sector", sector);
+  if (skill) params.set("skill", skill);
+  if (company) params.set("company", company);
+  if (sort) params.set("sort", sort);
+  params.set("page", currentPage);
+  params.set("page_size", PAGE_SIZE);
+  return params;
+}
+
+function offerCard(o) {
+  const chips = (o.skills || []).map(function (s) {
+    return '<span class="chip">' + esc(s) + "</span>";
+  }).join("");
+  const desc = (o.description || "").trim();
+  const excerpt = desc.length > 260 ? desc.slice(0, 260) + "…" : desc;
+  const badge = o.sector
+    ? '<span class="sector-badge" style="' + sectorBadgeStyle(o.sector) + '" title="' + esc(o.sector) + '">' + esc(o.sector) + "</span>"
+    : "";
+  const meta = ['<span class="company">' + esc(o.company) + '</span>', '<span class="city">' + esc(o.city) + "</span>"];
+  if (o.published_date) meta.push("publiée le " + formatDate(o.published_date));
+  if (o.duration_months) meta.push(o.duration_months + " mois");
+  const link = o.source_url
+    ? '<a class="src" href="' + esc(o.source_url) + '" target="_blank" rel="noopener">Voir l\u2019annonce d\u2019origine (' + esc(o.source || "source publique") + ") ↗</a>"
+    : "";
+  return '<article class="offer"><div class="offer-top"><h3>' + esc(o.title) + "</h3>" + badge + "</div>"
+    + '<div class="meta">' + meta.join(" · ") + "</div>"
+    + (chips ? '<div class="chips">' + chips + "</div>" : "")
+    + (excerpt ? "<p>" + esc(excerpt) + "</p>" : "")
+    + link + "</article>";
+}
+
+async function loadOffers() {
+  const box = document.getElementById("offers");
+  const meta = document.getElementById("results-meta");
+  const pager = document.getElementById("pager");
+  box.innerHTML = '<div class="state"><div class="spinner"></div>Chargement des offres…</div>';
+  pager.hidden = true;
+  try {
+    const r = await fetch("/api/offers?" + currentParams().toString());
+    if (!r.ok) throw new Error("offers " + r.status);
+    const data = await r.json();
+    totalPages = data.total_pages || 1;
+    currentPage = data.page || currentPage;
+
+    if (!data.offers.length) {
+      box.innerHTML = '<div class="state">Aucune offre ne correspond à ces critères.<br>Essayez d\u2019élargir la recherche ou de réinitialiser les filtres.</div>';
+      meta.textContent = "0 offre trouvée";
+      return;
+    }
+    meta.textContent = data.total + (data.total > 1 ? " offres trouvées" : " offre trouvée");
+    box.innerHTML = '<div class="grid">' + data.offers.map(offerCard).join("") + "</div>";
+
+    document.getElementById("page-info").textContent = "Page " + currentPage + " sur " + totalPages;
+    document.getElementById("page-prev").disabled = currentPage <= 1;
+    document.getElementById("page-next").disabled = currentPage >= totalPages;
+    pager.hidden = totalPages <= 1;
+  } catch (err) {
+    box.innerHTML = '<div class="state">Impossible de charger les offres pour le moment. Veuillez réessayer.</div>';
+    meta.textContent = "";
+  }
+}
+
+function reloadFromFirstPage() {
+  currentPage = 1;
+  loadOffers();
+}
+
+["f-city", "f-sector", "f-skill", "f-sort"].forEach(function (id) {
+  document.getElementById(id).addEventListener("change", reloadFromFirstPage);
+});
+["f-q", "f-company"].forEach(function (id) {
+  document.getElementById(id).addEventListener("input", function () {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(reloadFromFirstPage, 300);
+  });
+});
+document.getElementById("filters").addEventListener("submit", function (e) {
+  e.preventDefault();
+  reloadFromFirstPage();
+});
+document.getElementById("f-reset").addEventListener("click", function () {
+  document.getElementById("f-q").value = "";
+  document.getElementById("f-city").value = "";
+  document.getElementById("f-sector").value = "";
+  document.getElementById("f-skill").value = "";
+  document.getElementById("f-company").value = "";
+  document.getElementById("f-sort").value = "newest";
+  reloadFromFirstPage();
+});
+document.getElementById("page-prev").addEventListener("click", function () {
+  if (currentPage > 1) { currentPage -= 1; loadOffers(); }
+});
+document.getElementById("page-next").addEventListener("click", function () {
+  if (currentPage < totalPages) { currentPage += 1; loadOffers(); }
+});
+
+loadStats();
+loadOffers();
+</script>
+</body>
+</html>
